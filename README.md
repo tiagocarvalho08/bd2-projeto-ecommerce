@@ -5,9 +5,11 @@ Banco de uma loja virtual com clientes, catálogo, pedidos, pagamentos e avalia�
 ## Como rodar
 
 ```bash
-./executar.sh                          # cria o banco ecommerce_bd2 e roda tudo
+./executar.sh                          # cria o banco ecommerce_bd2, roda tudo e confere
 PGUSER=postgres PGHOST=localhost ./executar.sh
 ```
+
+Se tudo estiver certo, a última linha mostra **TUDO CERTO: projeto validado sem erros**. Se algo falhar, aparece **ERRO em** seguido do arquivo e o motivo.
 
 Também dá para abrir os arquivos no pgAdmin ou no DBeaver e executar um por vez, nesta ordem:
 
@@ -19,8 +21,9 @@ Também dá para abrir os arquivos no pgAdmin ou no DBeaver e executar um por ve
 | `04_consultas.sql` | 14 consultas: JOINs, LEFT JOIN, GROUP BY/HAVING, subconsultas, CTE, LAG/RANK |
 | `05_indices_explain.sql` | `EXPLAIN ANALYZE` antes e depois de 10 índices (B-tree, composto, parcial) |
 | `06_testes_triggers.sql` | Demonstração de triggers e regras. Termina em ROLLBACK, então pode ser rodado várias vezes |
+| `07_verificacao.sql` | Verificação automática: métricas do enunciado, coerência dos dados e 8 testes de trigger |
 
-> `\echo` e `\gset` (nos scripts 05 e 06) são comandos do psql. No pgAdmin, apague essas linhas ou rode pelo terminal.
+> `\echo` e `\gset` (nos scripts 05, 06 e 07) são comandos do psql. No pgAdmin, apague essas linhas ou rode pelo terminal.
 
 ## Modelo (DER)
 
@@ -127,6 +130,8 @@ erDiagram
 | Colunas por tabela (sem PK/FK) | 4 a 8, máx. 12 | **4 a 8** em todas (detalhes abaixo) |
 | Total de registros | 1.000 a 10.000 | **9.425** |
 | Tabelas de histórico/auditoria | 1 a 2 | **2**: `tb_auditoria_produto` e `tb_historico_status_pedido` |
+
+O pedido usa uma FK composta, `(id_endereco, id_cliente)`, ligada a um UNIQUE de `tb_endereco`. Assim o banco só aceita entregar no endereço do próprio cliente.
 
 Colunas de atributo por tabela: categoria 5, cliente 7, endereço 7, produto 8, pedido 6, pagamento 5, item_pedido 4, avaliação 5, auditoria 7, histórico 4.
 

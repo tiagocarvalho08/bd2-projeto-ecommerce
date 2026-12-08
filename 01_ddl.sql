@@ -55,6 +55,8 @@ CREATE TABLE tb_endereco (
     uf            CHAR(2)       NOT NULL,
     cep           CHAR(8)       NOT NULL,
     principal     BOOLEAN       NOT NULL DEFAULT FALSE,
+    -- permite a FK composta em tb_pedido (endereço tem que ser do próprio cliente)
+    CONSTRAINT uq_endereco_cliente UNIQUE (id_endereco, id_cliente),
     CONSTRAINT fk_endereco_cliente FOREIGN KEY (id_cliente)
         REFERENCES tb_cliente (id_cliente) ON DELETE CASCADE,
     CONSTRAINT ck_endereco_cep CHECK (cep ~ '^[0-9]{8}$'),
@@ -96,8 +98,9 @@ CREATE TABLE tb_pedido (
     observacao     VARCHAR(255),
     CONSTRAINT fk_pedido_cliente  FOREIGN KEY (id_cliente)
         REFERENCES tb_cliente (id_cliente) ON DELETE RESTRICT,
-    CONSTRAINT fk_pedido_endereco FOREIGN KEY (id_endereco)
-        REFERENCES tb_endereco (id_endereco) ON DELETE RESTRICT,
+    -- FK composta: o endereço de entrega precisa pertencer ao cliente do pedido
+    CONSTRAINT fk_pedido_endereco FOREIGN KEY (id_endereco, id_cliente)
+        REFERENCES tb_endereco (id_endereco, id_cliente) ON DELETE RESTRICT,
     CONSTRAINT ck_pedido_status CHECK (status IN
         ('AGUARDANDO_PAGAMENTO','PAGO','ENVIADO','ENTREGUE','CANCELADO')),
     CONSTRAINT ck_pedido_frete CHECK (valor_frete >= 0),

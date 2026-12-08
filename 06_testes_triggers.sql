@@ -83,6 +83,14 @@ BEGIN
     EXCEPTION WHEN OTHERS THEN
         RAISE NOTICE 'OK, bloqueado -> %', SQLERRM;
     END;
+
+    -- 5f. FK composta: pedido do cliente 1 com endereço de outro cliente
+    BEGIN
+        INSERT INTO tb_pedido (id_cliente, id_endereco)
+        SELECT 1, id_endereco FROM tb_endereco WHERE id_cliente = 2 LIMIT 1;
+    EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'OK, bloqueado -> %', SQLERRM;
+    END;
 END $$;
 
 \echo '===== 6) Cancelamento devolve o estoque ====='
